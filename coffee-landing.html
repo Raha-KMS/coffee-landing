@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee House — лучший кофе в городе</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #faf7f2; --dark: #2b1d14; --accent: #c8763c;
+      --accent-2: #e9a86b; --accent-3: #f6c453; --muted: #7a6a5d;
+      --white: #fff; --radius: 20px;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --shadow-hover: 0 22px 45px rgba(200,118,60,.25);
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--dark); line-height: 1.6; overflow-x: hidden; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    img { display: block; width: 100%; height: auto; }
+
+    .header { position: fixed; top: 0; left: 0; right: 0; background: rgba(250,247,242,.85); backdrop-filter: blur(14px); z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,.05); }
+    .header__inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .logo { font-weight: 900; font-size: 1.3rem; text-decoration: none; color: var(--dark); }
+    .logo span { color: var(--accent); }
+    .nav { display: flex; gap: 28px; }
+    .nav a { text-decoration: none; color: var(--dark); font-weight: 600; font-size: .95rem; transition: color .2s; }
+    .nav a:hover { color: var(--accent); }
+    .nav-toggle { display: none; }
+    .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .burger span { width: 26px; height: 3px; background: var(--dark); border-radius: 2px; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 14px 28px; border-radius: 50px; font-weight: 700; text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: transform .25s, box-shadow .25s; font-family: inherit; font-size: 1rem; }
+    .btn--primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 8px 20px rgba(200,118,60,.35); }
+    .btn--primary:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(200,118,60,.5); }
+    .btn--ghost { background: transparent; color: var(--dark); border-color: var(--dark); }
+    .btn--ghost:hover { background: var(--dark); color: #fff; transform: translateY(-4px); }
+
+    .tag { display: inline-block; background: rgba(200,118,60,.15); color: var(--accent); padding: 6px 14px; border-radius: 50px; font-size: .8rem; font-weight: 700; margin-bottom: 14px; }
+
+    .hero { position: relative; padding: 140px 0 120px; overflow: hidden; }
+    .hero__bg { position: absolute; inset: 0; background: radial-gradient(circle at 15% 20%, rgba(246,196,83,.25), transparent 40%), radial-gradient(circle at 85% 30%, rgba(200,118,60,.3), transparent 50%), var(--bg); z-index: -1; }
+    .hero__inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.1; margin-bottom: 18px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 28px; max-width: 480px; }
+    .hero__buttons { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 36px; }
+    .hero__stats { display: flex; gap: 32px; flex-wrap: wrap; }
+    .stat { display: flex; flex-direction: column; }
+    .stat b { font-size: 1.6rem; color: var(--accent); font-weight: 900; }
+    .stat span { font-size: .82rem; color: var(--muted); }
+    .hero__image { position: relative; display: flex; justify-content: center; align-items: center; }
+    .hero__glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(200,118,60,.45), transparent 70%); filter: blur(30px); animation: pulse 4s ease-in-out infinite; }
+    .hero__photo { position: relative; width: 100%; max-width: 440px; border-radius: 32px; box-shadow: 0 30px 60px rgba(43,29,20,.25); animation: float 5s ease-in-out infinite; z-index: 1; background: #fff; }
+    .hero__badge { position: absolute; top: 8%; right: 6%; background: #fff; padding: 8px 14px; border-radius: 50px; font-size: .8rem; font-weight: 800; box-shadow: 0 10px 25px rgba(0,0,0,.12); z-index: 2; }
+
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-16px) rotate(1.5deg); } }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.15); opacity: 1; } }
+
+    .wave { position: absolute; left: 0; right: 0; height: 80px; background: var(--bg); clip-path: polygon(0 100%, 0 40%, 12% 60%, 25% 30%, 40% 65%, 55% 35%, 70% 60%, 85% 30%, 100% 55%, 100% 100%); bottom: -1px; }
+
+    .section { padding: 90px 0; }
+    .section__head { text-align: center; max-width: 620px; margin: 0 auto 50px; }
+    .section__head h2 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); margin-bottom: 10px; }
+    .section__head p { color: var(--muted); }
+
+    .about__inner { display: grid; grid-template-columns: 1fr 1.2fr; gap: 50px; align-items: center; }
+    .about__image { position: relative; display: flex; justify-content: center; }
+    .about__photo { width: 100%; max-width: 460px; border-radius: var(--radius); box-shadow: var(--shadow); background: #fff; }
+    .about__caption { position: absolute; bottom: 20px; left: 20px; background: #fff; padding: 10px 18px; border-radius: 50px; font-weight: 800; color: var(--accent); box-shadow: 0 10px 25px rgba(0,0,0,.15); }
+    .about h2 { margin-bottom: 16px; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+    .about p { color: var(--muted); margin-bottom: 20px; }
+    .about__list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .about__list li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .check { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-radius: 50%; font-size: .85rem; font-weight: 900; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+    .card { background: var(--white); padding: 0 24px 24px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; transition: transform .3s, box-shadow .3s; overflow: hidden; }
+    .card:hover { transform: translateY(-10px); box-shadow: var(--shadow-hover); }
+    .card__img { margin: 0 -24px 18px; overflow: hidden; }
+    .card__img img { width: 100%; aspect-ratio: 4/3; object-fit: cover; transition: transform .5s; }
+    .card:hover .card__img img { transform: scale(1.08); }
+    .card h3 { margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: .9rem; margin-bottom: 16px; min-height: 44px; }
+    .card__footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card__price { font-weight: 900; color: var(--accent); font-size: 1.25rem; }
+    .card__badge { background: var(--accent); color: #fff; font-size: .7rem; padding: 4px 10px; border-radius: 50px; font-weight: 800; text-transform: uppercase; }
+    .card__badge--new { background: #2ecc71; }
+
+    .features { background: #fff; }
+    .features__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .feature { padding: 28px 24px; border-radius: var(--radius); background: var(--bg); text-align: center; transition: transform .3s; }
+    .feature:hover { transform: translateY(-8px); }
+    .feature__icon { display: inline-flex; align-items: center; justify-content: center; width: 70px; height: 70px; font-size: 2rem; background: #fff; border-radius: 50%; margin-bottom: 16px; box-shadow: 0 8px 20px rgba(200,118,60,.15); }
+    .feature p { color: var(--muted); font-size: .92rem; }
+
+    .reviews__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .review { background: var(--white); padding: 30px 26px 24px; border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .3s; }
+    .review:hover { transform: translateY(-6px); }
+    .review__stars { color: var(--accent-3); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 12px; }
+    .review p { font-style: italic; margin-bottom: 18px; }
+    .review__author { display: flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 700; }
+    .avatar-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-2); }
+
+    .contact { background: #fff; }
+    .contact__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+    .contact__list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+    .contact__list li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+    .contact__icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--bg); border-radius: 50%; }
+    .form { display: flex; flex-direction: column; gap: 14px; background: var(--bg); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .form input, .form textarea { padding: 14px 16px; border: 2px solid transparent; border-radius: 12px; font-family: inherit; font-size: .95rem; background: #fff; outline: none; }
+    .form input:focus, .form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(200,118,60,.12); }
+    .form .btn { width: 100%; justify-content: center; }
+
+    .footer { background: var(--dark); color: #f5e9dc; padding: 34px 0; }
+    .footer__inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer .logo { color: #fff; }
+    .footer p { font-size: .9rem; color: #cbb9a8; }
+
+    @media (max-width: 900px) {
+      .hero__inner, .about__inner, .contact__inner { grid-template-columns: 1fr; }
+      .hero__image { order: -1; }
+      .hero { padding-top: 110px; }
+    }
+    @media (max-width: 720px) {
+      .burger { display: flex; }
+      .nav { position: fixed; top: 72px; right: 0; background: var(--white); flex-direction: column; padding: 24px; gap: 18px; box-shadow: -10px 10px 30px rgba(0,0,0,.08); transform: translateX(110%); transition: transform .3s; width: 220px; }
+      .nav-toggle:checked ~ .nav { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#hero" class="logo">☕ Coffee<span>House</span></a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+      <nav class="nav">
+        <a href="#about">О нас</a>
+        <a href="#menu">Меню</a>
+        <a href="#features">Преимущества</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+      <label for="nav-toggle" class="burger"><span></span><span></span><span></span></label>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero__bg"></div>
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <span class="tag">✨ Свежая обжарка каждый день</span>
+        <h1>Кофе, который <span>вдохновляет</span></h1>
+        <p>Мы варим кофе из отборных зёрен, чтобы каждое утро было добрым, а каждый разговор — тёплым.</p>
+        <div class="hero__buttons">
+          <a href="#menu" class="btn btn--primary">Смотреть меню →</a>
+          <a href="#contact" class="btn btn--ghost">Забронировать столик</a>
+        </div>
+        <div class="hero__stats">
+          <div class="stat"><b>8+</b><span>лет опыта</span></div>
+          <div class="stat"><b>50k</b><span>чашек в год</span></div>
+          <div class="stat"><b>4.9</b><span>рейтинг</span></div>
+        </div>
+      </div>
+      <div class="hero__image">
+        <div class="hero__glow"></div>
+        <!-- Уютная SVG-чашка -->
+        <svg class="hero__photo" viewBox="0 0 440 440" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bgG" cx="50%" cy="40%" r="70%">
+              <stop offset="0%" stop-color="#fff7ec"/>
+              <stop offset="100%" stop-color="#f2d9b8"/>
+            </radialGradient>
+            <linearGradient id="cupG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#efe0cb"/>
+            </linearGradient>
+            <linearGradient id="coffeeG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8b4a1f"/>
+              <stop offset="100%" stop-color="#5a2e10"/>
+            </linearGradient>
+          </defs>
+          <rect width="440" height="440" fill="url(#bgG)"/>
+          <!-- пар -->
+          <path d="M190 140 q10 -30 0 -50" stroke="#c8763c" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5">
+            <animate attributeName="d" dur="2s" repeatCount="indefinite"
+              values="M190 140 q10 -30 0 -50;M190 140 q-10 -30 0 -50;M190 140 q10 -30 0 -50"/>
+          </path>
+          <path d="M220 130 q10 -30 0 -50" stroke="#c8763c" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5">
+            <animate attributeName="d" dur="2.4s" repeatCount="indefinite"
+              values="M220 130 q10 -30 0 -50;M220 130 q-10 -30 0 -50;M220 130 q10 -30 0 -50"/>
+          </path>
+          <path d="M250 140 q10 -30 0 -50" stroke="#c8763c" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5">
+            <animate attributeName="d" dur="2.8s" repeatCount="indefinite"
+              values="M250 140 q10 -30 0 -50;M250 140 q-10 -30 0 -50;M250 140 q10 -30 0 -50"/>
+          </path>
+          <!-- блюдце -->
+          <ellipse cx="220" cy="330" rx="150" ry="22" fill="#d9b98f" opacity=".7"/>
+          <!-- ручка -->
+          <path d="M320 220 q60 0 60 40 q0 40 -60 40" stroke="url(#cupG)" stroke-width="22" fill="none" stroke-linecap="round"/>
+          <!-- чашка -->
+          <path d="M100 190 h240 v70 q0 70 -120 70 q-120 0 -120 -70 z" fill="url(#cupG)"/>
+          <!-- кофе -->
+          <ellipse cx="220" cy="190" rx="120" ry="16" fill="url(#coffeeG)"/>
+          <!-- пенка -->
+          <ellipse cx="220" cy="190" rx="90" ry="10" fill="#d9a066" opacity=".7"/>
+        </svg>
+        <div class="hero__badge">🔥 Хит сезона</div>
+      </div>
+    </div>
+    <div class="wave"></div>
+  </section>
+
+  <section class="section about" id="about">
+    <div class="container about__inner">
+      <div class="about__image">
+        <!-- Уютный SVG-интерьер -->
+        <svg class="about__photo" viewBox="0 0 460 575" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff3e0"/>
+              <stop offset="100%" stop-color="#f5d9b3"/>
+            </linearGradient>
+            <linearGradient id="winG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#cfe8f5"/>
+              <stop offset="100%" stop-color="#a8d0e6"/>
+            </linearGradient>
+          </defs>
+          <rect width="460" height="575" fill="url(#wallG)"/>
+          <!-- окно -->
+          <rect x="80" y="60" width="300" height="260" rx="10" fill="url(#winG)"/>
+          <rect x="80" y="60" width="300" height="260" rx="10" fill="none" stroke="#b27a4a" stroke-width="10"/>
+          <line x1="230" y1="60" x2="230" y2="320" stroke="#b27a4a" stroke-width="8"/>
+          <line x1="80" y1="190" x2="380" y2="190" stroke="#b27a4a" stroke-width="8"/>
+          <!-- занавеска -->
+          <path d="M80 60 q40 80 20 140 q40 -60 60 -140 z" fill="#c8763c" opacity=".85"/>
+          <path d="M380 60 q-40 80 -20 140 q-40 -60 -60 -140 z" fill="#c8763c" opacity=".85"/>
+          <!-- пол -->
+          <rect x="0" y="430" width="460" height="145" fill="#c99a68"/>
+          <!-- стол -->
+          <rect x="120" y="360" width="220" height="18" rx="6" fill="#8b5a2b"/>
+          <rect x="140" y="378" width="14" height="80" fill="#8b5a2b"/>
+          <rect x="306" y="378" width="14" height="80" fill="#8b5a2b"/>
+          <!-- чашка на столе -->
+          <path d="M180 320 h70 v30 q0 15 -35 15 q-35 0 -35 -15 z" fill="#fff"/>
+          <ellipse cx="215" cy="320" rx="35" ry="6" fill="#8b4a1f"/>
+          <!-- лампа -->
+          <line x1="230" y1="0" x2="230" y2="40" stroke="#2b1d14" stroke-width="3"/>
+          <path d="M190 40 h80 l-15 35 h-50 z" fill="#f6c453"/>
+        </svg>
+        <div class="about__caption">С 2018 года</div>
+      </div>
+      <div class="about__text">
+        <span class="tag">О нас</span>
+        <h2>Мы — маленькая кофейня с большой любовью к делу</h2>
+        <p>Coffee House открылась в 2018 году. Мы сами выбираем зёрна, обжариваем их небольшими партиями и готовим кофе с вниманием к каждой чашке.</p>
+        <ul class="about__list">
+          <li><span class="check">✓</span> Собственная обжарка</li>
+          <li><span class="check">✓</span> Только свежие продукты</li>
+          <li><span class="check">✓</span> Уютная атмосфера</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section menu" id="menu">
+    <div class="container">
+      <div class="section__head">
+        <span class="tag">Меню</span>
+        <h2>Наши хиты</h2>
+        <p>Популярные напитки и десерты, которые выбирают гости чаще всего.</p>
+      </div>
+      <div class="cards">
+
+        <div class="card">
+          <div class="card__img">
+            <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="225" fill="#f2d9b8"/>
+              <path d="M90 110 h120 v50 q0 30 -60 30 q-60 0 -60 -30 z" fill="#fff"/>
+              <path d="M210 130 q40 0 40 25 q0 25 -40 25" stroke="#fff" stroke-width="14" fill="none"/>
+              <ellipse cx="150" cy="110" rx="60" ry="8" fill="#8b4a1f"/>
+              <ellipse cx="150" cy="110" rx="44" ry="5" fill="#d9a066"/>
+              <ellipse cx="150" cy="200" rx="80" ry="8" fill="#c99a68" opacity=".7"/>
+            </svg>
+          </div>
+          <h3>Капучино</h3><p>Нежный эспрессо с молочной пенкой.</p>
+          <div class="card__footer"><span class="card__price">180 ₽</span><span class="card__badge">Хит</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__img">
+            <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="225" fill="#f6e3c8"/>
+              <path d="M100 90 h100 l-12 100 h-76 z" fill="#fff"/>
+              <rect x="100" y="70" width="100" height="22" rx="6" fill="#e8c49a"/>
+              <ellipse cx="150" cy="92" rx="44" ry="6" fill="#c68546"/>
+              <line x1="150" y1="55" x2="170" y2="20" stroke="#c8763c" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Латте</h3><p>Мягкий вкус с тонким ароматом.</p>
+          <div class="card__footer"><span class="card__price">210 ₽</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__img">
+            <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="225" fill="#ecd6b8"/>
+              <path d="M95 100 h110 v50 q0 30 -55 30 q-55 0 -55 -30 z" fill="#fff"/>
+              <path d="M205 120 q38 0 38 24 q0 24 -38 24" stroke="#fff" stroke-width="12" fill="none"/>
+              <ellipse cx="150" cy="100" rx="55" ry="8" fill="#5a2e10"/>
+              <ellipse cx="150" cy="100" rx="38" ry="4" fill="#a05a2c"/>
+              <rect x="130" y="60" width="40" height="20" rx="4" fill="#6b3a1a"/>
+            </svg>
+          </div>
+          <h3>Мокко</h3><p>Кофе с шоколадом и сливками.</p>
+          <div class="card__footer"><span class="card__price">230 ₽</span><span class="card__badge card__badge--new">New</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__img">
+            <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="225" fill="#f7e7cf"/>
+              <path d="M80 140 q70 -80 140 0 q-20 40 -70 40 q-50 0 -70 -40 z" fill="#e2a259"/>
+              <path d="M100 140 q50 -50 100 0" fill="none" stroke="#c8763c" stroke-width="4"/>
+              <circle cx="150" cy="160" r="6" fill="#8b4a1f"/>
+            </svg>
+          </div>
+          <h3>Круассан</h3><p>Свежая выпечка каждое утро.</p>
+          <div class="card__footer"><span class="card__price">120 ₽</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__img">
+            <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="225" fill="#f0dcc0"/>
+              <path d="M90 110 l60 -40 l60 40 v70 h-120 z" fill="#fff3dd"/>
+              <path d="M90 110 h120" stroke="#c8763c" stroke-width="6"/>
+              <circle cx="150" cy="80" r="10" fill="#d94f4f"/>
+            </svg>
+          </div>
+          <h3>Чизкейк</h3><p>Нежный десерт к кофе.</p>
+          <div class="card__footer"><span class="card__price">250 ₽</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card__img">
+            <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="225" fill="#e6efd9"/>
+              <path d="M95 100 h110 v50 q0 30 -55 30 q-55 0 -55 -30 z" fill="#fff"/>
+              <ellipse cx="150" cy="100" rx="55" ry="8" fill="#7fb36a"/>
+              <ellipse cx="150" cy="100" rx="38" ry="4" fill="#a6d290"/>
+            </svg>
+          </div>
+          <h3>Матча</h3><p>Японский зелёный чай с молоком.</p>
+          <div class="card__footer"><span class="card__price">220 ₽</span></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section features" id="features">
+    <div class="container">
+      <div class="section__head"><span class="tag">Почему мы</span><h2>Преимущества Coffee House</h2></div>
+      <div class="features__grid">
+        <div class="feature"><div class="feature__icon">🌱</div><h3>Свежие зёрна</h3><p>Обжариваем кофе небольшими партиями каждую неделю.</p></div>
+        <div class="feature"><div class="feature__icon">⚡</div><h3>Быстро</h3><p>Готовим напиток за 2–3 минуты.</p></div>
+        <div class="feature"><div class="feature__icon">💚</div><h3>Эко-упаковка</h3><p>Используем биоразлагаемые стаканы и крышки.</p></div>
+        <div class="feature"><div class="feature__icon">🎁</div><h3>Бонусы</h3><p>Каждый 7-й кофе — в подарок по карте лояльности.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reviews" id="reviews">
+    <div class="container">
+      <div class="section__head"><span class="tag">Отзывы</span><h2>Что говорят гости</h2></div>
+      <div class="reviews__grid">
+        <div class="review">
+          <div class="review__stars">★★★★★</div>
+          <p>«Лучший капучино в городе! Атмосфера уютная, персонал приветливый.»</p>
+          <div class="review__author">
+            <svg class="avatar-img" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="40" fill="#f3c4a5"/>
+              <circle cx="40" cy="34" r="16" fill="#fff"/>
+              <path d="M20 70 q20 -20 40 0" fill="#fff"/>
+            </svg>
+            Анна
+          </div>
+        </div>
+        <div class="review">
+          <div class="review__stars">★★★★★</div>
+          <p>«Хожу сюда каждое утро. Кофе всегда свежий и вкусный.»</p>
+          <div class="review__author">
+            <svg class="avatar-img" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="40" fill="#a5c8f3"/>
+              <circle cx="40" cy="34" r="16" fill="#fff"/>
+              <path d="M20 70 q20 -20 40 0" fill="#fff"/>
+            </svg>
+            Иван
+          </div>
+        </div>
+        <div class="review">
+          <div class="review__stars">★★★★★</div>
+          <p>«Отличное место для работы: Wi-Fi, розетки и тихая музыка.»</p>
+          <div class="review__author">
+            <svg class="avatar-img" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="40" fill="#c4f3a5"/>
+              <circle cx="40" cy="34" r="16" fill="#fff"/>
+              <path d="M20 70 q20 -20 40 0" fill="#fff"/>
+            </svg>
+            Мария
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <div class="container contact__inner">
+      <div class="contact__info">
+        <span class="tag">Контакты</span>
+        <h2>Забронируйте столик</h2>
+        <p>Оставьте заявку — мы перезвоним и подтвердим бронь.</p>
+        <ul class="contact__list">
+          <li><span class="contact__icon">📍</span> г. Москва, ул. Кофейная, 12</li>
+          <li><span class="contact__icon">📞</span> +7 (999) 123-45-67</li>
+          <li><span class="contact__icon">🕒</span> Ежедневно с 8:00 до 22:00</li>
+        </ul>
+      </div>
+      <form class="form" action="#" method="post">
+        <input type="text" name="name" placeholder="Ваше имя" required>
+        <input type="tel" name="phone" placeholder="Телефон" required>
+        <textarea name="message" rows="4" placeholder="Комментарий"></textarea>
+        <button type="submit" class="btn btn--primary">Отправить заявку →</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="logo">☕ Coffee<span>House</span></div>
+      <p>© 2026 Coffee House. Все права защищены.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
